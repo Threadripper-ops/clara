@@ -1,0 +1,259 @@
+{
+  "name": "Onboarding Pipeline - Generate Agent v2",
+  "nodes": [
+    {
+      "parameters": {
+        "fileSelector": "/Users/rilu/PycharmProjects/clara/dataset/onboarding_calls/*.txt",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        512,
+        480
+      ],
+      "id": "66702728-34ce-412d-8cbe-bd6e58e88df9",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "command": "=cd /Users/rilu/PycharmProjects/clara && \\\n/Users/rilu/PycharmProjects/clara/.venv/bin/python \\\n/Users/rilu/PycharmProjects/clara/scripts/diff.py \\\n/Users/rilu/PycharmProjects/clara/outputs/accounts/{{$json.account_id}}/v1/memo.json \\\n/Users/rilu/PycharmProjects/clara/outputs/accounts/{{$json.account_id}}/v2/memo.json"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1952,
+        736
+      ],
+      "id": "ce9eab59-e15b-4dfd-b70e-403098948f25",
+      "name": "Execute Command3"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1424,
+        736
+      ],
+      "id": "12df0279-4110-4345-99ea-23a56c2a59a1",
+      "name": "Wait",
+      "webhookId": "907d9a39-fd9e-49a6-b966-df668fabf79d"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b65c78ad-68d3-41ad-b893-60605530f065",
+              "name": "fileName",
+              "value": "={{$binary.data.fileName}}",
+              "type": "string"
+            },
+            {
+              "id": "5fa4c684-3cc3-42ab-adb8-fb10ddc9e2e9",
+              "name": "account_id",
+              "value": "=account_{{$itemIndex + 1}}",
+              "type": "string"
+            },
+            {
+              "id": "3b72bb58-d92c-4450-a2f7-368e842ddf5d",
+              "name": "memo_v1",
+              "value": "=/Users/rilu/PycharmProjects/clara/outputs/accounts/account_{{$itemIndex + 1}}/v1/memo.json",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        720,
+        480
+      ],
+      "id": "0c1a5c67-94b1-4e4f-96ae-ac703847c524",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "command": "=cd /Users/rilu/PycharmProjects/clara && \\\n/Users/rilu/PycharmProjects/clara/.venv/bin/python \\\n/Users/rilu/PycharmProjects/clara/scripts/update_memo.py \\\n\"{{$json.memo_v1}}\" \\\n\"/Users/rilu/PycharmProjects/clara/dataset/onboarding_calls/{{$json.fileName}}\""
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        960,
+        720
+      ],
+      "id": "d07e6b90-a1ff-4787-8046-3406348e6226",
+      "name": "Execute Command4",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        448,
+        208
+      ],
+      "id": "a10a695a-0d4c-407f-9014-33803089b76c",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        928,
+        480
+      ],
+      "id": "049343d8-23fe-417d-be32-3ebaca1146e7",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1168,
+        720
+      ],
+      "id": "d84d9338-3699-4817-911f-8ad9ca72870f",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "command": "=cd /Users/rilu/PycharmProjects/clara && \\\n.venv/bin/python scripts/generate_agent.py \\\noutputs/accounts/{{$json.account_id}}/v2/memo.json"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        608
+      ],
+      "id": "d770fcdf-396f-4e22-a335-a2dbe72e2d4b",
+      "name": "Execute Command"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Command3": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Execute Command3",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Execute Command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Command4": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Execute Command4",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "211adc49-2d02-4bc5-9377-e85a81dcfa4c",
+  "meta": {
+    "instanceId": "7c03b83bb7405e9e339580f59065cd4de00f2f787a95541c2e0be7f986a8ebed"
+  },
+  "id": "hw7fC5rEeZjbtMmc",
+  "tags": []
+}

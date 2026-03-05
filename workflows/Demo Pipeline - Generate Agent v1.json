@@ -1,0 +1,232 @@
+{
+  "name": "Demo Pipeline - Generate Agent v1",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -448,
+        -48
+      ],
+      "id": "8a825508-b234-424c-829b-f8a59187737b",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/Users/rilu/PycharmProjects/clara/dataset/demo_calls/*.txt",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        -304,
+        0
+      ],
+      "id": "0bd5caa4-1178-429b-8863-d4fef4423037",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "command": "=cd /Users/rilu/PycharmProjects/clara && \\\n/Users/rilu/PycharmProjects/clara/.venv/bin/python \\\nscripts/extract.py \\\ndataset/demo_calls/{{$json.fileName}} \\\n{{$json.account_id}}"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        144,
+        240
+      ],
+      "id": "96344b95-5eb8-49be-9a89-12c541c28072",
+      "name": "Execute Command2",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "command": "=cd /Users/rilu/PycharmProjects/clara && \\\n/Users/rilu/PycharmProjects/clara/.venv/bin/python \\\nscripts/generate_agent.py \\\noutputs/accounts/{{$json.account_id}}/v1/memo.json"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        768,
+        256
+      ],
+      "id": "29f746f4-bc0b-4c0f-9a2d-c3cc97c95f23",
+      "name": "Execute Command3",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        560,
+        240
+      ],
+      "id": "7a42b105-494d-4a16-a75f-c5aad5179bd2",
+      "name": "Wait",
+      "webhookId": "907d9a39-fd9e-49a6-b966-df668fabf79d"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -64,
+        144
+      ],
+      "id": "f6fccfce-634a-4635-9631-e7064a271bbd",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5fa4c684-3cc3-42ab-adb8-fb10ddc9e2e9",
+              "name": "account_id",
+              "value": "=account_{{$itemIndex + 1}}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -128,
+        -208
+      ],
+      "id": "bdfcbe6e-daa2-4838-a7c1-4641d1d26880",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        352,
+        240
+      ],
+      "id": "ac43103e-a6b1-4796-8819-122a763cf970",
+      "name": "Merge"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Command2": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Execute Command3": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Execute Command3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Execute Command2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "6a40fa95-dab4-4020-9f4b-7c8f1f8614a5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7c03b83bb7405e9e339580f59065cd4de00f2f787a95541c2e0be7f986a8ebed"
+  },
+  "id": "WPsRS9xV3MJjDyW1",
+  "tags": []
+}

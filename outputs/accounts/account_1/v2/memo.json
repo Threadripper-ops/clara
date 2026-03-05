@@ -1,0 +1,26 @@
+{
+  "account_id": "account_1",
+  "company_name": "",
+  "business_hours": {
+    "days": "",
+    "start": "",
+    "end": "",
+    "timezone": ""
+  },
+  "office_address": "",
+  "services_supported": [
+    "electrical"
+  ],
+  "emergency_definition": [],
+  "emergency_routing_rules": "transfer emergency calls to dispatch",
+  "non_emergency_routing_rules": "",
+  "call_transfer_rules": "",
+  "integration_constraints": "",
+  "after_hours_flow_summary": "collect caller information and follow up during business hours",
+  "office_hours_flow_summary": "",
+  "questions_or_unknowns": [
+    "business_hours",
+    "emergency_definition"
+  ],
+  "notes": ""
+}
